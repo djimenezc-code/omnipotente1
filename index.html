@@ -1,0 +1,1340 @@
+<!doctype html>
+<html lang="es" class="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Type &amp; Shadow Studio — Mecanografía y Pronunciación en Inglés
+    </title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono con fallback del sistema -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="./tailwind.config.js"></script>
+
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body
+    class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 flex flex-col"
+  >
+    <section
+      id="launcherScreen"
+      class="launcher-screen"
+      aria-label="Inicio de Type and Shadow Studio"
+    >
+      <div class="launcher-stage">
+        <div class="launcher-brand">
+          <span class="launcher-brand-mark" aria-hidden="true">T</span>
+          <div>
+            <p class="launcher-brand-name">Type &amp; Shadow Studio</p>
+            <p class="launcher-brand-caption">TU ESPACIO DE INGLÉS</p>
+          </div>
+        </div>
+
+        <div class="launcher-welcome">
+          <span class="launcher-eyebrow">Todo listo para comenzar</span>
+          <h1>Un poco cada día.<br />Mucho más inglés.</h1>
+          <p>Elige una carpeta y continúa con el modo que quieras practicar.</p>
+        </div>
+
+        <button
+          type="button"
+          class="desktop-folder folder-typing"
+          data-launch-mode="typing"
+          aria-label="Abrir Escribir más Voz: practica escritura y pronunciación"
+        >
+          <svg class="folder-icon" viewBox="0 0 96 76" aria-hidden="true">
+            <path d="M8 17a8 8 0 0 1 8-8h23l10 11h31a8 8 0 0 1 8 8v31a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8V17Z" />
+            <path class="folder-tab" d="M8 23h80v-5a8 8 0 0 0-8-8H49L39 0H16a8 8 0 0 0-8 8v15Z" />
+          </svg>
+          <span class="folder-label"><span class="folder-dot"></span>Escribir + Voz</span>
+          <span class="folder-caption">Escritura y pronunciación</span>
+        </button>
+
+        <button
+          type="button"
+          class="desktop-folder folder-shadowing"
+          data-launch-mode="shadowing"
+          aria-label="Abrir Shadowing guiado: escucha y repite en voz alta"
+        >
+          <svg class="folder-icon" viewBox="0 0 96 76" aria-hidden="true">
+            <path d="M8 17a8 8 0 0 1 8-8h23l10 11h31a8 8 0 0 1 8 8v31a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8V17Z" />
+            <path class="folder-tab" d="M8 23h80v-5a8 8 0 0 0-8-8H49L39 0H16a8 8 0 0 0-8 8v15Z" />
+          </svg>
+          <span class="folder-label"><span class="folder-dot"></span>Shadowing</span>
+          <span class="folder-caption">Escucha y repite</span>
+        </button>
+
+        <button
+          type="button"
+          class="desktop-folder folder-dictation"
+          data-launch-mode="dictation"
+          aria-label="Abrir Dictado: escucha y escribe lo que oyes"
+        >
+          <svg class="folder-icon" viewBox="0 0 96 76" aria-hidden="true">
+            <path d="M8 17a8 8 0 0 1 8-8h23l10 11h31a8 8 0 0 1 8 8v31a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8V17Z" />
+            <path class="folder-tab" d="M8 23h80v-5a8 8 0 0 0-8-8H49L39 0H16a8 8 0 0 0-8 8v15Z" />
+          </svg>
+          <span class="folder-label"><span class="folder-dot"></span>Dictado</span>
+          <span class="folder-caption">Entrena el oído</span>
+        </button>
+
+        <button
+          type="button"
+          class="desktop-folder folder-cloze"
+          data-launch-mode="cloze"
+          aria-label="Abrir Completar huecos: recuerda palabras por contexto"
+        >
+          <svg class="folder-icon" viewBox="0 0 96 76" aria-hidden="true">
+            <path d="M8 17a8 8 0 0 1 8-8h23l10 11h31a8 8 0 0 1 8 8v31a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8V17Z" />
+            <path class="folder-tab" d="M8 23h80v-5a8 8 0 0 0-8-8H49L39 0H16a8 8 0 0 0-8 8v15Z" />
+          </svg>
+          <span class="folder-label"><span class="folder-dot"></span>Completar huecos</span>
+          <span class="folder-caption">Activa la memoria</span>
+        </button>
+
+        <p class="launcher-footer">APRENDE A TU RITMO <span>·</span> VUELVE CUANDO QUIERAS</p>
+      </div>
+    </section>
+
+    <!-- =========================================================
+       BARRA SUPERIOR (HEADER)
+  ========================================================== -->
+    <header
+      id="appHeader"
+      class="hidden sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800"
+    >
+      <div
+        class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2"
+      >
+        <!-- Marca -->
+        <div class="flex items-center gap-2.5">
+          <div
+            class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0"
+          >
+            <svg
+              class="w-5 h-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="2" y="4" width="20" height="14" rx="2" />
+              <path
+                d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"
+              />
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <h1
+              class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white"
+            >
+              Type &amp; Shadow Studio
+            </h1>
+            <p
+              class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block"
+            >
+              Mecanografía, escucha y shadowing en inglés
+            </p>
+          </div>
+        </div>
+
+        <!-- Selector de modos de práctica -->
+        <nav
+          aria-label="Modos de práctica"
+          class="order-3 md:order-2 w-full md:w-auto flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-1 overflow-x-auto no-scrollbar"
+        >
+          <button
+            data-mode="typing"
+            aria-pressed="true"
+            class="mode-tab flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm"
+          >
+            Escribir + Voz
+          </button>
+          <button
+            data-mode="shadowing"
+            aria-pressed="false"
+            class="mode-tab flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+          >
+            Shadowing guiado
+          </button>
+          <button
+            data-mode="dictation"
+            aria-pressed="false"
+            class="mode-tab flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+          >
+            Dictado
+          </button>
+          <button
+            data-mode="cloze"
+            aria-pressed="false"
+            class="mode-tab flex-1 md:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+          >
+            Completar huecos
+          </button>
+        </nav>
+
+        <!-- Acciones rápidas superiores -->
+        <div class="order-2 md:order-3 flex items-center gap-1.5 sm:gap-2">
+          <button
+            id="btnBackToHome"
+            title="Volver a las carpetas"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium transition"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m3 10 9-7 9 7" />
+              <path d="M5 9v12h14V9M9 21v-7h6v7" />
+            </svg>
+            <span class="hidden sm:inline">Inicio</span>
+          </button>
+          <button
+            id="btnQuickPaste"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95"
+          >
+            <svg
+              class="w-4 h-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span class="hidden sm:inline">Pegar mi texto</span>
+            <span class="sm:hidden">Pegar</span>
+          </button>
+          <button
+            id="btnOpenTexts"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium transition"
+          >
+            <svg
+              class="w-4 h-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path
+                d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
+              />
+            </svg>
+            <span class="hidden sm:inline">Mis Textos</span>
+          </button>
+          <button
+            id="btnOpenSettings"
+            title="Opciones de audio y escritura"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition"
+          >
+            <svg
+              class="w-4 h-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"
+              />
+            </svg>
+          </button>
+          <button
+            id="btnThemeToggle"
+            title="Cambiar modo claro/oscuro"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition"
+          >
+            <svg
+              id="iconMoon"
+              class="w-4 h-4 dark:hidden"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg
+              id="iconSun"
+              class="w-4 h-4 hidden dark:block"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="5" />
+              <path
+                d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- =========================================================
+       CONTENIDO PRINCIPAL
+  ========================================================== -->
+    <main
+      id="practiceApp"
+      class="hidden flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex-col gap-4"
+    >
+      <!-- Aviso de estado del navegador (voces o permisos) -->
+      <div
+        id="bannerNotice"
+        class="hidden items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs sm:text-sm"
+      >
+        <span id="bannerNoticeText"></span>
+        <button id="btnCloseNotice" class="font-bold hover:opacity-75">
+          &times;
+        </button>
+      </div>
+
+      <!-- Barra compacta de métricas en vivo -->
+      <section class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        <div
+          class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between shadow-sm"
+        >
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400"
+            >WPM</span
+          >
+          <span
+            id="statWpm"
+            class="text-lg font-extrabold text-blue-600 dark:text-blue-400 tabular-nums"
+            >0</span
+          >
+        </div>
+        <div
+          class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between shadow-sm"
+        >
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400"
+            >Precisión</span
+          >
+          <span
+            id="statAccuracy"
+            class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums"
+            >100%</span
+          >
+        </div>
+        <div
+          class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between shadow-sm"
+        >
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400"
+            >Progreso</span
+          >
+          <span
+            id="statProgress"
+            class="text-lg font-extrabold text-slate-800 dark:text-slate-100 tabular-nums"
+            >0/0</span
+          >
+        </div>
+        <div
+          class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between shadow-sm"
+        >
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400"
+            >Racha</span
+          >
+          <span
+            id="statStreak"
+            class="text-lg font-extrabold text-amber-500 tabular-nums"
+            >0</span
+          >
+        </div>
+        <div
+          class="col-span-2 sm:col-span-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between shadow-sm"
+        >
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400"
+            >Errores</span
+          >
+          <span
+            id="statErrors"
+            class="text-lg font-extrabold text-rose-500 tabular-nums"
+            >0</span
+          >
+        </div>
+      </section>
+
+      <!-- Tarjeta principal de práctica -->
+      <section
+        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm p-4 sm:p-6 flex flex-col gap-4"
+      >
+        <!-- Cabecera del texto activo + controles -->
+        <div
+          class="flex flex-wrap items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800"
+        >
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2
+                id="activeTextTitle"
+                class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate"
+              >
+                Cargando texto...
+              </h2>
+              <span
+                id="activeTextLevel"
+                class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300"
+                >A2</span
+              >
+              <span
+                id="sentenceIndicator"
+                class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                >Oración 1 de 1</span
+              >
+            </div>
+            <!-- Indicador visual animado de pronunciación -->
+            <div class="mt-1.5 flex items-center gap-2 min-h-[22px]">
+              <div
+                id="speakingBadge"
+                class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold"
+              >
+                <span class="flex items-end gap-0.5 h-3">
+                  <span class="eq-bar"></span><span class="eq-bar"></span
+                  ><span class="eq-bar"></span>
+                </span>
+                <span id="speakingBadgeText">Escuchando...</span>
+              </div>
+              <span
+                id="practiceHint"
+                class="text-xs text-slate-500 dark:text-slate-400"
+              >
+                Haz clic en el área de texto para escribir o en una palabra para
+                escucharla.
+                <kbd
+                  class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]"
+                  >Tab</kbd
+                >
+                palabra ·
+                <kbd
+                  class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]"
+                  >Ctrl</kbd
+                >
+                +
+                <kbd
+                  class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]"
+                  >Space</kbd
+                >
+                oración
+              </span>
+            </div>
+          </div>
+
+          <!-- Botones de acción rápida del texto -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              id="btnToggleTranslation"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition"
+            >
+              <svg
+                class="w-3.5 h-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"
+                />
+              </svg>
+              <span>Ver significado</span>
+            </button>
+            <button
+              id="btnRestartText"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition"
+            >
+              <svg
+                class="w-3.5 h-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span>Reiniciar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de progreso visual -->
+        <div
+          class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"
+        >
+          <div
+            id="progressBar"
+            class="h-full bg-gradient-to-r from-blue-500 to-emerald-500 rounded-full transition-all duration-200"
+            style="width: 0%"
+          ></div>
+        </div>
+
+        <!-- Controles de audio y velocidad -->
+        <div
+          class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60 rounded-2xl p-2.5"
+        >
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              id="btnSpeakWord"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-400 text-xs font-semibold shadow-sm transition"
+            >
+              <svg
+                class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+              >
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              </svg>
+              <span>Escuchar palabra</span>
+            </button>
+            <button
+              id="btnSpeakSentence"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-400 text-xs font-semibold shadow-sm transition"
+            >
+              <svg
+                class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+              >
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              </svg>
+              <span>Escuchar oración</span>
+            </button>
+            <button
+              id="btnSpeakAll"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-400 text-xs font-semibold shadow-sm transition"
+            >
+              <svg
+                id="iconPlayAll"
+                class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+              <span id="labelPlayAll">Escuchar texto</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Selector de voz -->
+            <select
+              id="voiceSelect"
+              aria-label="Voz en inglés"
+              class="max-w-[200px] sm:max-w-[220px] px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Cargando voces...</option>
+            </select>
+            <!-- Velocidad -->
+            <div
+              class="flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1"
+            >
+              <span
+                class="text-[11px] font-medium text-slate-500 dark:text-slate-400"
+                >Vel.</span
+              >
+              <input
+                id="rateSlider"
+                type="range"
+                min="0.6"
+                max="1.4"
+                step="0.1"
+                value="1.0"
+                class="w-20 accent-blue-600 cursor-pointer"
+              />
+              <span
+                id="rateValue"
+                class="text-xs font-bold tabular-nums w-8 text-right"
+                >1.0x</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel especial: Modo SHADOWING GUIADO -->
+        <div
+          id="shadowingPanel"
+          class="hidden flex-col gap-3 p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/70"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p
+                class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300"
+              >
+                Shadowing guiado por oraciones
+              </p>
+              <p
+                id="shadowStatusText"
+                class="text-sm font-medium text-slate-700 dark:text-slate-200 mt-0.5"
+              >
+                Presiona "Reproducir y repetir" para escuchar la oración y luego
+                hablar en voz alta.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                id="btnShadowStart"
+                class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition"
+              >
+                Reproducir y repetir
+              </button>
+              <button
+                id="btnShadowSlow"
+                class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 text-xs font-semibold transition"
+              >
+                Lento 0.75x
+              </button>
+              <button
+                id="btnShadowNormal"
+                class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 text-xs font-semibold transition"
+              >
+                Normal 1.0x
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div
+              class="flex-1 h-2 bg-indigo-100 dark:bg-indigo-900/60 rounded-full overflow-hidden min-w-[140px]"
+            >
+              <div
+                id="shadowTimerBar"
+                class="h-full bg-indigo-600 dark:bg-indigo-400 rounded-full transition-all duration-100"
+                style="width: 0%"
+              ></div>
+            </div>
+            <label
+              class="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300"
+            >
+              <span>Pausa para repetir:</span>
+              <select
+                id="shadowPauseSec"
+                class="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 text-xs font-semibold"
+              >
+                <option value="3">3 seg</option>
+                <option value="5" selected>5 seg</option>
+                <option value="7">7 seg</option>
+                <option value="10">10 seg</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- Panel especial: Modo DICTADO -->
+        <div
+          id="dictationPanel"
+          class="hidden flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-violet-50/80 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800/70"
+        >
+          <p
+            class="text-xs sm:text-sm text-violet-900 dark:text-violet-200 font-medium"
+          >
+            Modo dictado: las palabras pendientes están ocultas. Escucha y
+            escribe lo que oyes.
+          </p>
+          <div class="flex items-center gap-2">
+            <button
+              id="btnDictationListen"
+              class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold transition"
+            >
+              Escuchar oración
+            </button>
+            <button
+              id="btnDictationPeek"
+              class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300 text-xs font-semibold select-none transition"
+            >
+              Mantén para ver pista
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel especial: recuperación activa -->
+        <div
+          id="clozePanel"
+          class="hidden flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70"
+        >
+          <div class="min-w-[220px]">
+            <p
+              class="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300"
+            >
+              Recuperación activa
+            </p>
+            <p
+              id="clozeFeedback"
+              aria-live="polite"
+              class="text-xs sm:text-sm text-emerald-950 dark:text-emerald-100 mt-0.5"
+            >
+              Completa de memoria las palabras ocultas.
+            </p>
+            <p
+              id="clozeProgress"
+              class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 mt-1"
+            >
+              0 de 0 palabras
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              id="btnClozeHint"
+              class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200 text-xs font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Revelar una letra
+            </button>
+            <button
+              id="btnClozeRestart"
+              class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
+            >
+              Reintentar
+            </button>
+          </div>
+        </div>
+
+        <!-- Traducción opcional al español -->
+        <div
+          id="translationBox"
+          class="hidden px-4 py-2.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-sm text-amber-950 dark:text-amber-100"
+        >
+          <span
+            class="font-bold text-xs uppercase tracking-wider text-amber-700 dark:text-amber-300 mr-2"
+            >Significado:</span
+          >
+          <span id="translationText"></span>
+          <div id="translationNotesSection" class="hidden mt-3">
+            <h3
+              class="mb-2 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300"
+            >
+              Expresiones clave
+            </h3>
+            <div id="translationNotes" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- ÁREA PRINCIPAL DE MECANOGRAFÍA (interactiva + input oculto para móvil) -->
+        <div
+          id="typingWrapper"
+          tabindex="0"
+          class="relative rounded-2xl border-2 border-slate-200 dark:border-slate-700 focus:border-blue-500 dark:focus:border-blue-500 focus:outline-none bg-slate-50/50 dark:bg-slate-950/60 p-4 sm:p-7 cursor-text transition-colors min-h-[160px] flex flex-col justify-center"
+        >
+          <!-- Input oculto para pantallas táctiles / móviles -->
+          <input
+            id="mobileHiddenInput"
+            type="text"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-label="Entrada de texto para práctica"
+            class="opacity-0 absolute inset-0 w-full h-full cursor-text -z-10"
+          />
+
+          <!-- Contenedor donde se renderizan palabras y letras -->
+          <div
+            id="typingDisplay"
+            class="typing-area text-xl sm:text-2xl md:text-[26px] text-slate-400 dark:text-slate-500 break-words leading-relaxed"
+            title="Haz clic en una palabra para escucharla"
+          ></div>
+
+          <!-- Aviso discreto si el área no tiene foco -->
+          <div
+            id="focusOverlayHint"
+            class="hidden absolute top-2 right-3 text-[11px] font-medium text-blue-600 dark:text-blue-400 bg-white/90 dark:bg-slate-900/90 px-2.5 py-0.5 rounded-full border border-blue-200 dark:border-blue-800"
+          >
+            Toca o haz clic para escribir
+          </div>
+        </div>
+
+        <!-- Navegación entre oraciones (si hay más de 1) -->
+        <div
+          id="sentenceNav"
+          class="flex items-center justify-between gap-2 text-xs"
+        >
+          <button
+            id="btnPrevSentence"
+            class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition"
+          >
+            ← Oración anterior
+          </button>
+          <div
+            id="sentenceDots"
+            class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1"
+          ></div>
+          <button
+            id="btnNextSentence"
+            class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition"
+          >
+            Siguiente oración →
+          </button>
+        </div>
+
+        <!-- =========================================================
+           PANEL DE SPEAKING Y COMPARACIÓN (MICRÓFONO)
+      ========================================================== -->
+        <div
+          class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-3"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3
+              class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5"
+            >
+              <svg
+                class="w-4 h-4 text-rose-500"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+              >
+                <path
+                  d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"
+                />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="23" />
+                <line x1="8" y1="23" x2="16" y2="23" />
+              </svg>
+              Práctica de Speaking y Comparación
+            </h3>
+            <button
+              id="btnToggleKeyboard"
+              class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              Ocultar teclado guía
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <!-- Herramienta A: Grabar mi voz (MediaRecorder) -->
+            <div
+              class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3 flex flex-col gap-2"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span
+                  class="text-xs font-bold text-slate-700 dark:text-slate-200"
+                  >1. Grabar y comparar mi voz</span
+                >
+                <span
+                  id="recStatus"
+                  class="text-[11px] font-medium text-slate-500 dark:text-slate-400"
+                  >Listo</span
+                >
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  id="btnRecordToggle"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition"
+                >
+                  <span class="w-2 h-2 rounded-full bg-white"></span>
+                  <span id="labelRecordBtn">Grabar mi voz</span>
+                </button>
+                <button
+                  id="btnPlayMyVoice"
+                  disabled
+                  class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold disabled:opacity-40 transition"
+                >
+                  ▶ Mi voz
+                </button>
+                <button
+                  id="btnCompareNative"
+                  class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition"
+                >
+                  🔊 Voz nativa
+                </button>
+                <button
+                  type="button"
+                  id="btnCompareBoth"
+                  disabled
+                  title="Escucha la voz nativa y enseguida tu grabación"
+                  class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold disabled:opacity-40 transition"
+                >
+                  🔊 → ▶ Comparar
+                </button>
+              </div>
+
+              <div
+                id="micMeterContainer"
+                class="hidden flex items-center gap-2 pt-1"
+              >
+                <span
+                  class="text-[10px] font-bold uppercase tracking-wider text-rose-500"
+                  >Mic</span
+                >
+                <div
+                  role="meter"
+                  aria-label="Nivel de volumen del micrófono"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="0"
+                  class="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"
+                >
+                  <div
+                    id="micMeterBar"
+                    class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 transition-all duration-75"
+                    style="width: 0%"
+                  ></div>
+                </div>
+              </div>
+              <audio id="myVoiceAudio" class="hidden"></audio>
+            </div>
+
+            <!-- Herramienta B: Evaluar pronunciación (SpeechRecognition) -->
+            <div
+              class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3 flex flex-col gap-2"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span
+                  class="text-xs font-bold text-slate-700 dark:text-slate-200"
+                  >2. Evaluar pronunciación</span
+                >
+                <span
+                  id="evalScore"
+                  class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400"
+                ></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  id="btnEvalPronunciation"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
+                >
+                  <svg
+                    class="w-3.5 h-3.5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                  >
+                    <path
+                      d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"
+                    />
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                  </svg>
+                  <span id="labelEvalBtn">Evaluar oración</span>
+                </button>
+                <span
+                  id="evalStatus"
+                  class="text-[11px] text-slate-500 dark:text-slate-400"
+                  >Habla la oración actual</span
+                >
+              </div>
+              <div
+                id="evalResultBox"
+                class="hidden text-xs leading-relaxed p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"
+              ></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+         TECLADO VISUAL GUÍA QWERTY
+    ========================================================== -->
+      <section
+        id="keyboardContainer"
+        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm p-3 sm:p-4 overflow-x-auto"
+      >
+        <div
+          class="min-w-[600px] max-w-4xl mx-auto flex flex-col gap-1.5"
+          id="virtualKeyboard"
+        ></div>
+        <p
+          class="text-center text-[11px] text-slate-400 dark:text-slate-500 mt-2"
+        >
+          Teclado guía por zonas de dedos · La tecla resaltada indica la siguiente
+          pulsación (amarillo = Shift)
+        </p>
+      </section>
+    </main>
+
+    <section
+      id="clozeScreen"
+      class="huecos-theme hidden"
+      aria-label="Modo Completar huecos"
+    >
+      <div class="huecos-inner">
+        <header class="huecos-header">
+          <button
+            id="btnClozeBackToHome"
+            type="button"
+            class="huecos-back"
+            aria-label="Volver al inicio"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m15 18-6-6 6-6M9 12h12" />
+            </svg>
+            Volver al inicio
+          </button>
+          <div class="huecos-heading">
+            <p class="huecos-eyebrow">Práctica de inglés · Active Recall</p>
+            <h1>Completa de memoria<br /><span>por contexto</span></h1>
+            <p class="huecos-subtitle">
+              Recuerda la palabra en inglés usando la oración como pista.
+            </p>
+          </div>
+          <div id="clozeTextContext" class="huecos-context" aria-live="polite"></div>
+        </header>
+
+        <div class="huecos-guidance" aria-label="Consejos para practicar">
+          <div class="huecos-guidance-column huecos-guidance-positive">
+            <span class="huecos-badge">¡Que sí!</span>
+            <div class="huecos-guidance-copy">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m5 12 4 4L19 6" />
+                <circle cx="12" cy="12" r="10" />
+              </svg>
+              <p>Usa el contexto y la primera letra visible para recordar.</p>
+            </div>
+          </div>
+          <div class="huecos-guidance-column huecos-guidance-caution">
+            <span class="huecos-badge">¡Que no!</span>
+            <div class="huecos-guidance-copy">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m7 7 10 10M17 7 7 17" />
+                <circle cx="12" cy="12" r="10" />
+              </svg>
+              <p>No te detengas por un error: pide una pista o vuelve a intentar.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="clozeScreenContent" class="huecos-workspace"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+       MODAL: GESTOR DE TEXTOS PERSONALIZADOS ("Mis Textos")
+  ========================================================== -->
+    <div
+      id="modalTexts"
+      class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+    >
+      <div
+        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden"
+      >
+        <div
+          class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between"
+        >
+          <h2 class="text-lg font-bold">Mis Textos</h2>
+          <button
+            data-close="modalTexts"
+            class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-xl"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div
+          class="flex-1 overflow-y-auto p-5 grid grid-cols-1 lg:grid-cols-2 gap-6"
+        >
+          <!-- Lista de textos guardados -->
+          <div class="flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">
+                Biblioteca guardada
+              </h3>
+              <button
+                id="btnNewTextForm"
+                class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+              >
+                + Nuevo texto
+              </button>
+            </div>
+            <div
+              id="savedTextsList"
+              class="flex flex-col gap-2 max-h-[380px] overflow-y-auto pr-1"
+            ></div>
+          </div>
+
+          <!-- Formulario crear/editar -->
+          <form
+            id="textEditorForm"
+            class="flex flex-col gap-3 bg-slate-50 dark:bg-slate-800/40 p-4 rounded-2xl border border-slate-200 dark:border-slate-700/70"
+          >
+            <h3
+              id="editorFormTitle"
+              class="text-sm font-bold text-slate-800 dark:text-white"
+            >
+              Añadir o pegar mi texto
+            </h3>
+            <input type="hidden" id="editTextId" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div class="sm:col-span-2">
+                <label
+                  class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300"
+                  >Título *</label
+                >
+                <input
+                  id="inputTitle"
+                  type="text"
+                  required
+                  placeholder="Ej: Mi presentación laboral"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <div>
+                <label
+                  class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300"
+                  >Nivel (opcional)</label
+                >
+                <input
+                  id="inputLevel"
+                  type="text"
+                  placeholder="A2, B1, B2..."
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300"
+                >Texto en inglés *</label
+              >
+              <textarea
+                id="inputEnglish"
+                rows="5"
+                required
+                placeholder="Pega aquí cualquier párrafo en inglés. Se limpiarán automáticamente comillas tipográficas y guiones largos..."
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
+              ></textarea>
+            </div>
+
+            <div>
+              <label
+                class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300"
+                >Traducción al español (opcional)</label
+              >
+              <textarea
+                id="inputSpanish"
+                rows="2"
+                placeholder="Ayuda para el botón 'Ver significado'..."
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              ></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                id="btnResetEditorForm"
+                class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition"
+              >
+                Limpiar
+              </button>
+              <button
+                type="submit"
+                class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition"
+              >
+                Guardar y practicar
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+       MODAL: CONFIGURACIÓN DE ESCRITURA Y AUDIO
+  ========================================================== -->
+    <div
+      id="modalSettings"
+      class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3"
+    >
+      <div
+        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden"
+      >
+        <div
+          class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between"
+        >
+          <h2 class="text-base font-bold">Opciones de práctica y audio</h2>
+          <button
+            data-close="modalSettings"
+            class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-xl"
+          >
+            &times;
+          </button>
+        </div>
+        <div class="p-5 flex flex-col gap-3.5 text-sm">
+          <label class="flex items-center justify-between gap-3 cursor-pointer">
+            <span>Pronunciar cada palabra al completarla</span>
+            <input
+              id="optSpeakWord"
+              type="checkbox"
+              class="w-5 h-5 accent-blue-600 rounded"
+            />
+          </label>
+          <label class="flex items-center justify-between gap-3 cursor-pointer">
+            <span>Leer oración al completarla</span>
+            <input
+              id="optSpeakSentenceEnd"
+              type="checkbox"
+              class="w-5 h-5 accent-blue-600 rounded"
+            />
+          </label>
+          <label class="flex items-center justify-between gap-3 cursor-pointer">
+            <span>Leer oración antes de escribirla</span>
+            <input
+              id="optSpeakSentenceStart"
+              type="checkbox"
+              class="w-5 h-5 accent-blue-600 rounded"
+            />
+          </label>
+          <label class="flex items-center justify-between gap-3 cursor-pointer">
+            <span>Sonidos sutiles de teclado (clic / error)</span>
+            <input
+              id="optKeySounds"
+              type="checkbox"
+              class="w-5 h-5 accent-blue-600 rounded"
+            />
+          </label>
+          <hr class="border-slate-200 dark:border-slate-800" />
+          <label class="flex items-center justify-between gap-3 cursor-pointer">
+            <span>Exigir letra correcta para avanzar</span>
+            <input
+              id="optRequireCorrect"
+              type="checkbox"
+              class="w-5 h-5 accent-blue-600 rounded"
+            />
+          </label>
+          <label class="flex items-center justify-between gap-3 cursor-pointer">
+            <span>Ignorar mayúsculas y minúsculas</span>
+            <input
+              id="optIgnoreCase"
+              type="checkbox"
+              class="w-5 h-5 accent-blue-600 rounded"
+            />
+          </label>
+          <hr class="border-slate-200 dark:border-slate-800" />
+          <div>
+            <h3
+              class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2"
+            >
+              Últimas sesiones completadas
+            </h3>
+            <div
+              id="historyList"
+              class="text-xs text-slate-600 dark:text-slate-300 flex flex-col gap-1.5 max-h-32 overflow-y-auto"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+       MODAL: RESUMEN AL COMPLETAR UN TEXTO
+  ========================================================== -->
+    <div
+      id="modalSummary"
+      class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3"
+    >
+      <div
+        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden"
+      >
+        <div
+          class="bg-gradient-to-r from-blue-600 to-emerald-600 p-6 text-white text-center"
+        >
+          <p class="text-xs uppercase tracking-widest font-bold opacity-90">
+            ¡Texto completado!
+          </p>
+          <h2 id="summaryTitle" class="text-2xl font-extrabold mt-1">
+            Excelente trabajo
+          </h2>
+        </div>
+        <div class="p-6 flex flex-col gap-5">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800">
+              <div class="text-xs text-slate-500 dark:text-slate-400">WPM</div>
+              <div
+                id="sumWpm"
+                class="text-xl font-extrabold text-blue-600 dark:text-blue-400"
+              >
+                0
+              </div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800">
+              <div class="text-xs text-slate-500 dark:text-slate-400">
+                Precisión
+              </div>
+              <div
+                id="sumAcc"
+                class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400"
+              >
+                100%
+              </div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800">
+              <div class="text-xs text-slate-500 dark:text-slate-400">
+                Tiempo
+              </div>
+              <div id="sumTime" class="text-xl font-extrabold">0s</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800">
+              <div class="text-xs text-slate-500 dark:text-slate-400">
+                Racha máx.
+              </div>
+              <div id="sumStreak" class="text-xl font-extrabold text-amber-500">
+                0
+              </div>
+            </div>
+          </div>
+
+          <!-- Palabras para reforzar -->
+          <div>
+            <h3
+              class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2"
+            >
+              Palabras para reforzar
+            </h3>
+            <div id="weakWordsContainer" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div
+            class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800"
+          >
+            <button
+              id="btnPracticeWeak"
+              class="hidden px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold transition"
+            >
+              Practicar estas palabras
+            </button>
+            <button
+              id="btnSummaryRestart"
+              class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition"
+            >
+              Repetir texto
+            </button>
+            <button
+              data-close="modalSummary"
+              class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition"
+            >
+              Continuar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+       LÓGICA DE LA APLICACIÓN (JAVASCRIPT)
+  ========================================================== -->
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
