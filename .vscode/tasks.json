@@ -1,0 +1,19 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Iniciar sitio estático",
+			"type": "shell",
+			"command": "py",
+			"args": [
+				"-m",
+				"http.server",
+				"5500",
+				"--directory",
+				"C:\\Users\\56985\\OMNIPOTENTE1"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		}
+	]
+}

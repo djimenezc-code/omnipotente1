@@ -1,5 +1,6 @@
 export function createSpeechEngine({ getSettings, showNotice }) {
   let englishVoices = [];
+  let availableVoices = [];
 
   function loadVoices() {
     if (!("speechSynthesis" in window)) {
@@ -12,6 +13,7 @@ export function createSpeechEngine({ getSettings, showNotice }) {
     }
 
     const all = window.speechSynthesis.getVoices();
+    availableVoices = all;
     englishVoices = all.filter((v) => /^en[-_]/i.test(v.lang));
     if (!englishVoices.length) englishVoices = all;
 
@@ -64,21 +66,38 @@ export function createSpeechEngine({ getSettings, showNotice }) {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(clean);
       const settings = getSettings();
-      const voice = englishVoices.find(
+      const requestedVoice = opts.voiceURI
+        ? availableVoices.find((item) => item.voiceURI === opts.voiceURI)
+        : null;
+      const selectedVoice = englishVoices.find(
         (item) => item.voiceURI === settings.voiceURI,
       );
+      const languageVoice = opts.lang
+        ? availableVoices.find(
+            (item) =>
+              item.lang
+                .toLowerCase()
+                .startsWith(opts.lang.toLowerCase().slice(0, 2)),
+          )
+        : null;
+      const voice = requestedVoice || languageVoice || selectedVoice;
       if (voice) {
         u.voice = voice;
-        u.lang = voice.lang;
-      } else {
-        u.lang = "en-US";
       }
+      u.lang =
+        opts.lang ||
+        (voice && /^en[-_]/i.test(voice.lang) ? voice.lang : "en-US");
       u.rate = opts.rate || settings.rate || 1.0;
-      u.onstart = () =>
+      u.onstart = () => {
         showSpeakingBadge(
           opts.badge ||
             `Escuchando: ${clean.slice(0, 28)}${clean.length > 28 ? "…" : ""}`,
         );
+        if (typeof opts.onstart === "function") opts.onstart();
+      };
+      u.onboundary = (event) => {
+        if (typeof opts.onboundary === "function") opts.onboundary(event);
+      };
       u.onend = () => {
         hideSpeakingBadge();
         if (typeof opts.onend === "function") opts.onend();
@@ -90,6 +109,7 @@ export function createSpeechEngine({ getSettings, showNotice }) {
       window.speechSynthesis.speak(u);
     } catch (e) {
       hideSpeakingBadge();
+      if (typeof opts.onend === "function") opts.onend();
     }
   }
 

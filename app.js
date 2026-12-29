@@ -56,6 +56,7 @@ let maxStreak = 0;
 let totalWordsCompleted = 0;
 let totalWordsInText = 0;
 let timerInterval = null;
+let typingCoachMoveTimeout = null;
 
 const keyboardUI = createKeyboardUI({
   getSentence: () => sentences[sentenceIdx] || "",
@@ -77,6 +78,300 @@ const speech = createSpeechEngine({
   showNotice,
 });
 const { speak, hideSpeakingBadge } = speech;
+let typingCoachSpeech =
+  "Hola. Escribe la oración en inglés; yo te acompaño paso a paso.";
+let typingCoachSpeechId = 0;
+let lastTypingCoachErrorSpeechAt = 0;
+let typingCoachErrorSpeechTimer = null;
+
+function stopTypingCoachSpeech() {
+  const coach = document.getElementById("typingCoach");
+  if (typingCoachErrorSpeechTimer) {
+    clearTimeout(typingCoachErrorSpeechTimer);
+    typingCoachErrorSpeechTimer = null;
+  }
+  typingCoachSpeechId++;
+  if (coach.classList.contains("is-speaking")) {
+    window.speechSynthesis.cancel();
+    coach.classList.remove("is-speaking");
+    document.getElementById("typingCoachStatus").textContent = "EN LÍNEA";
+  }
+}
+
+function updateTypingCoach(message, spokenMessage) {
+  stopTypingCoachSpeech();
+  document.getElementById("typingCoachMessage").textContent = message;
+  typingCoachSpeech = spokenMessage;
+}
+
+function highlightTypingCoachWord(text, charIndex) {
+  const index = Number(charIndex);
+  if (!Number.isInteger(index) || index < 0 || index >= text.length) return;
+
+  let start = index;
+  let end = index;
+  while (start > 0 && !/\s/.test(text[start - 1])) start--;
+  while (end < text.length && !/\s/.test(text[end])) end++;
+  if (start === end) return;
+
+  const message = document.getElementById("typingCoachMessage");
+  const spokenWord = document.createElement("mark");
+  spokenWord.className = "typing-coach-spoken-word";
+  spokenWord.textContent = text.slice(start, end);
+  message.replaceChildren(
+    document.createTextNode(text.slice(0, start)),
+    spokenWord,
+    document.createTextNode(text.slice(end)),
+  );
+}
+
+function speakTypingCoach() {
+  if (!("speechSynthesis" in window)) return;
+
+  const coach = document.getElementById("typingCoach");
+  const status = document.getElementById("typingCoachStatus");
+  const message = document.getElementById("typingCoachMessage");
+  const spokenText = typingCoachSpeech;
+  const speechId = ++typingCoachSpeechId;
+  coach.classList.add("is-speaking");
+  if (practiceMode === "typing") updateTypingCoachVisibility();
+  status.textContent = "PREPARANDO VOZ";
+
+  speak(spokenText, {
+    lang: "es-ES",
+    voiceURI: settings.voiceURI,
+    badge: "Lex te está dando una indicación...",
+    onstart: () => {
+      if (speechId !== typingCoachSpeechId) return;
+      status.textContent = "HABLANDO";
+    },
+    onboundary: (event) => {
+      if (speechId === typingCoachSpeechId)
+        highlightTypingCoachWord(spokenText, event.charIndex);
+    },
+    onend: () => {
+      if (speechId !== typingCoachSpeechId) return;
+      coach.classList.remove("is-speaking");
+      status.textContent = "EN LÍNEA";
+      message.textContent = spokenText;
+    },
+  });
+}
+
+function moveTypingCoachToCursor(targetIndex = cursor, animate = false) {
+  const coach = document.getElementById("typingCoach");
+  if (
+    practiceMode !== "typing" ||
+    coach.classList.contains("hidden") ||
+    !document.getElementById("practiceApp").classList.contains("typing-tech-mode")
+  )
+    return;
+
+  const practiceApp = document.getElementById("practiceApp");
+  const display = document.getElementById("typingDisplay");
+  const activeCharacter = display.querySelector(
+    `span[data-cidx="${targetIndex}"]`,
+  );
+  const target = activeCharacter
+    ? activeCharacter.getBoundingClientRect()
+    : display.getBoundingClientRect();
+  const coachRect = coach.getBoundingClientRect();
+  const messageRect = coach
+    .querySelector(".typing-coach-message")
+    .getBoundingClientRect();
+  if (!coachRect.width || !coachRect.height || !target.width || !target.height)
+    return;
+
+  const margin = 12;
+  const gap = 16;
+  const bubbleOffsets = {
+    left: Math.min(0, messageRect.left - coachRect.left) - 8,
+    right: Math.max(
+      coachRect.width,
+      messageRect.right - coachRect.left,
+    ) + 8,
+    top: Math.min(0, messageRect.top - coachRect.top) - 8,
+    bottom: Math.max(
+      coachRect.height,
+      messageRect.bottom - coachRect.top,
+    ) + 8,
+  };
+  const minLeft = margin - bubbleOffsets.left;
+  const maxLeft =
+    window.innerWidth - margin - bubbleOffsets.right;
+  const minTop = 76 - bubbleOffsets.top;
+  const maxTop =
+    window.innerHeight - margin - bubbleOffsets.bottom;
+  if (maxLeft < minLeft || maxTop < minTop) {
+    coach.classList.add("position-unavailable");
+    return;
+  }
+
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const displayRect = display.getBoundingClientRect();
+  const targetCenterX = target.left + target.width / 2;
+  const targetCenterY = target.top + target.height / 2;
+  const candidates = [
+    {
+      x: targetCenterX - coachRect.width / 2,
+      y: displayRect.top - gap - bubbleOffsets.bottom,
+    },
+    {
+      x: targetCenterX - coachRect.width / 2,
+      y: displayRect.bottom + gap - bubbleOffsets.top,
+    },
+    {
+      x: displayRect.left - gap - bubbleOffsets.right,
+      y: targetCenterY - coachRect.height / 2,
+    },
+    {
+      x: displayRect.right + gap - bubbleOffsets.left,
+      y: targetCenterY - coachRect.height / 2,
+    },
+  ]
+    .map(({ x, y }) => ({
+      x: clamp(x, minLeft, maxLeft),
+      y: clamp(y, minTop, maxTop),
+    }))
+    .filter((position, index, positions) =>
+      positions.findIndex(
+        (candidate) =>
+          candidate.x === position.x && candidate.y === position.y,
+      ) === index,
+    )
+    .map((position) => {
+      const bounds = {
+        left: position.x + bubbleOffsets.left,
+        right: position.x + bubbleOffsets.right,
+        top: position.y + bubbleOffsets.top,
+        bottom: position.y + bubbleOffsets.bottom,
+      };
+      return {
+        ...position,
+        bounds,
+        region:
+          bounds.bottom <= displayRect.top - gap
+            ? "above"
+            : bounds.top >= displayRect.bottom + gap
+              ? "below"
+              : bounds.right <= displayRect.left - gap
+                ? "left"
+                : bounds.left >= displayRect.right + gap
+                  ? "right"
+                  : null,
+      };
+    })
+    .filter((position) => position.region);
+
+  const currentBounds = {
+    left: coachRect.left + bubbleOffsets.left,
+    right: coachRect.left + bubbleOffsets.right,
+    top: coachRect.top + bubbleOffsets.top,
+    bottom: coachRect.top + bubbleOffsets.bottom,
+  };
+  const currentRegion =
+    currentBounds.bottom <= displayRect.top - gap
+      ? "above"
+      : currentBounds.top >= displayRect.bottom + gap
+        ? "below"
+        : currentBounds.right <= displayRect.left - gap
+          ? "left"
+          : currentBounds.left >= displayRect.right + gap
+            ? "right"
+            : null;
+  const currentIsSafe =
+    Boolean(currentRegion) &&
+    currentBounds.left >= margin &&
+    currentBounds.right <= window.innerWidth - margin &&
+    currentBounds.top >= 76 &&
+    currentBounds.bottom <= window.innerHeight - margin;
+  if (!animate && currentIsSafe) {
+    coach.classList.remove("position-unavailable");
+    return;
+  }
+
+  const sameRegionCandidates = candidates.filter(
+    (position) => position.region === currentRegion,
+  );
+  const safeCandidates =
+    sameRegionCandidates.length > 0 ? sameRegionCandidates : candidates;
+  const position = safeCandidates.sort(
+    (a, b) =>
+      Math.hypot(a.x - targetCenterX, a.y - targetCenterY) -
+      Math.hypot(b.x - targetCenterX, b.y - targetCenterY),
+  )[0];
+  if (!position) {
+    if (!currentIsSafe) coach.classList.add("position-unavailable");
+    return;
+  }
+
+  const shouldAnimate =
+    animate && sameRegionCandidates.length > 0 && currentIsSafe;
+  coach.classList.remove("position-unavailable");
+  if (typingCoachMoveTimeout) clearTimeout(typingCoachMoveTimeout);
+  coach.classList.toggle("is-correcting", shouldAnimate);
+  coach.style.setProperty("--coach-left", `${Math.round(position.x)}px`);
+  coach.style.setProperty("--coach-top", `${Math.round(position.y)}px`);
+  updateTypingCoachVisibility();
+
+  typingCoachMoveTimeout = setTimeout(() => {
+    coach.classList.remove("is-correcting");
+    typingCoachMoveTimeout = null;
+    updateTypingCoachVisibility();
+  }, shouldAnimate ? 700 : 250);
+}
+
+function updateTypingCoachVisibility() {
+  const coach = document.getElementById("typingCoach");
+  if (
+    practiceMode !== "typing" ||
+    coach.classList.contains("hidden")
+  )
+    return;
+
+  const coachRect = coach.getBoundingClientRect();
+  const messageRect = coach
+    .querySelector(".typing-coach-message")
+    .getBoundingClientRect();
+  const displayRect = document
+    .getElementById("typingDisplay")
+    .getBoundingClientRect();
+  const bounds = {
+    left: Math.min(coachRect.left, messageRect.left),
+    right: Math.max(coachRect.right, messageRect.right),
+    top: Math.min(coachRect.top, messageRect.top),
+    bottom: Math.max(coachRect.bottom, messageRect.bottom),
+  };
+  const textGap = 8;
+  const overlapsText =
+    bounds.left < displayRect.right + textGap &&
+    bounds.right > displayRect.left - textGap &&
+    bounds.top < displayRect.bottom + textGap &&
+    bounds.bottom > displayRect.top - textGap;
+  const outsideViewport =
+    bounds.left < 0 ||
+    bounds.right > window.innerWidth ||
+    bounds.top < 76 ||
+    bounds.bottom > window.innerHeight;
+  coach.classList.toggle(
+    "position-unavailable",
+    overlapsText || outsideViewport,
+  );
+}
+
+function scheduleTypingCoachCorrection() {
+  const wait = Math.max(
+    0,
+    2400 - (Date.now() - lastTypingCoachErrorSpeechAt),
+  );
+  if (typingCoachErrorSpeechTimer) clearTimeout(typingCoachErrorSpeechTimer);
+  typingCoachErrorSpeechTimer = setTimeout(() => {
+    typingCoachErrorSpeechTimer = null;
+    lastTypingCoachErrorSpeechAt = Date.now();
+    speakTypingCoach();
+  }, wait);
+}
+
 const pronunciation = createPronunciationFeature({
   getSentence: () => sentences[sentenceIdx] || "",
   getVoiceLanguage: () => speech.getSelectedVoiceLanguage(),
@@ -181,6 +476,10 @@ function loadActiveText(textObj) {
 
   loadSentence(0);
   updateStatsUI();
+  updateTypingCoach(
+    "¡Texto listo! Lee la oración y escribe en inglés. Estoy aquí para ayudarte.",
+    "Tu texto está listo. Lee la oración y escríbela en inglés. Estoy aquí para ayudarte.",
+  );
 }
 
 function loadSentence(idx) {
@@ -202,6 +501,7 @@ function loadSentence(idx) {
 
   renderSentenceDots();
   renderTypingDisplay();
+  updateTypingCoachVisibility();
   if (practiceMode === "cloze") {
     const target = clozeTargets[clozeTargetIdx];
     highlightCharacter(target && target.answer[target.typed.length]);
@@ -472,6 +772,10 @@ function processTypedChar(typedKey) {
     if (finishedWord && !spokenWordStarts.has(finishedWord.start)) {
       spokenWordStarts.add(finishedWord.start);
       totalWordsCompleted++;
+      updateTypingCoach(
+        `¡Bien hecho! Completaste “${finishedWord.cleanWord}”. Sigue con la próxima palabra.`,
+        `¡Bien hecho! Completaste la palabra ${finishedWord.cleanWord}. Sigue con la próxima.`,
+      );
       if (settings.speakWord) {
         speak(finishedWord.cleanWord, {
           badge: `Escuchando: ${finishedWord.cleanWord}`,
@@ -483,12 +787,14 @@ function processTypedChar(typedKey) {
     renderTypingDisplay();
     updateStatsUI();
     highlightNextKey();
+    updateTypingCoachVisibility();
 
     // ¿Se completó la oración?
     if (cursor >= str.length) {
       handleSentenceCompleted(str);
     }
   } else {
+    const errorIndex = cursor;
     totalErrors++;
     currentStreak = 0;
     const w = getCurrentWordObj();
@@ -496,6 +802,17 @@ function processTypedChar(typedKey) {
       const key = w.cleanWord.toLowerCase();
       wordErrorCounts[key] = (wordErrorCounts[key] || 0) + 1;
     }
+    const correction = /[A-Za-z0-9]/.test(expected)
+      ? `La letra correcta es “${expected}”.`
+      : `La tecla que sigue es ${expected === " " ? "espacio" : expected}.`;
+    const retryPrompt = settings.requireCorrect
+      ? `¡Casi! ${correction} Vuelve a probar.`
+      : `¡Casi! ${correction} La siguiente tecla ya está resaltada.`;
+    updateTypingCoach(
+      `${retryPrompt} Puedes seguir, estoy contigo.`,
+      `${retryPrompt} Puedes seguir, estoy contigo.`,
+    );
+    scheduleTypingCoachCorrection();
     playKeySound("error");
 
     if (settings.requireCorrect) {
@@ -514,11 +831,16 @@ function processTypedChar(typedKey) {
       highlightNextKey();
       if (cursor >= str.length) handleSentenceCompleted(str);
     }
+    moveTypingCoachToCursor(errorIndex, true);
     updateStatsUI();
   }
 }
 
 function handleSentenceCompleted(sentenceText) {
+  updateTypingCoach(
+    "¡Oración completada! Excelente trabajo. Vamos con la siguiente.",
+    "¡Oración completada! Excelente trabajo. Vamos con la siguiente.",
+  );
   if (sentenceIdx < sentences.length - 1) {
     if (settings.speakSentenceEnd) {
       speak(sentenceText, { badge: "Oración completada" });
@@ -708,6 +1030,7 @@ function showClozeScreen() {
   });
 
   document.getElementById("appHeader").classList.add("hidden");
+  document.getElementById("appHeader").classList.remove("typing-tech-header");
   const practiceApp = document.getElementById("practiceApp");
   practiceApp.classList.add("hidden");
   practiceApp.classList.remove("flex");
@@ -726,6 +1049,10 @@ function hideClozeScreen() {
 }
 
 function returnToLauncher() {
+  stopTypingCoachSpeech();
+  if (typingCoachMoveTimeout) clearTimeout(typingCoachMoveTimeout);
+  typingCoachMoveTimeout = null;
+  document.getElementById("typingCoach").classList.remove("is-correcting");
   playback.stopShadowTimer();
   playback.stopPlayAll();
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -733,9 +1060,17 @@ function returnToLauncher() {
 
   hideClozeScreen();
   document.getElementById("appHeader").classList.add("hidden");
+  document.getElementById("appHeader").classList.remove("typing-tech-header");
   const practiceApp = document.getElementById("practiceApp");
   practiceApp.classList.add("hidden");
   practiceApp.classList.remove("flex");
+  practiceApp.classList.remove("typing-tech-mode");
+  practiceApp.classList.remove("huecos-practice-mode");
+  document.body.classList.remove("huecos-practice-active");
+  document
+    .getElementById("appHeader")
+    .classList.remove("huecos-practice-header", "typing-tech-header");
+  document.getElementById("typingCoach").classList.remove("is-floating");
   document.getElementById("launcherScreen").classList.remove("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -788,10 +1123,48 @@ function initEvents() {
 
       if (practiceMode === "cloze") showClozeScreen();
       else hideClozeScreen();
+      const practiceApp = document.getElementById("practiceApp");
+      const typingCoach = document.getElementById("typingCoach");
+      const appHeader = document.getElementById("appHeader");
+      appHeader.classList.remove("typing-tech-header");
+      appHeader.classList.toggle(
+        "huecos-practice-header",
+        practiceMode !== "cloze",
+      );
+      document.body.classList.toggle(
+        "huecos-practice-active",
+        practiceMode !== "cloze",
+      );
+      practiceApp.classList.toggle(
+        "huecos-practice-mode",
+        practiceMode !== "cloze",
+      );
+      practiceApp.classList.toggle(
+        "typing-tech-mode",
+        practiceMode === "typing",
+      );
+      document
+        .getElementById("typingCoach")
+        .classList.toggle("hidden", practiceMode !== "typing");
+      typingCoach.classList.toggle("is-floating", practiceMode === "typing");
+      if (practiceMode === "typing") {
+        updateTypingCoach(
+          "¡Vamos! Escribe la oración en inglés. La tecla resaltada te guía.",
+          "¡Vamos! Escribe la oración en inglés. La tecla resaltada te guía.",
+        );
+        speakTypingCoach();
+      } else {
+        stopTypingCoachSpeech();
+        if (typingCoachMoveTimeout) clearTimeout(typingCoachMoveTimeout);
+        typingCoachMoveTimeout = null;
+        typingCoach.classList.remove("is-correcting");
+      }
 
       if (practiceMode === "cloze") resetClozeRound();
       renderTypingDisplay();
       if (practiceMode !== "cloze") highlightNextKey();
+      if (practiceMode === "typing")
+        moveTypingCoachToCursor(cursor);
       if (practiceMode === "dictation")
         speak(sentences[sentenceIdx], {
           badge: "Escucha y escribe...",
@@ -810,6 +1183,42 @@ function initEvents() {
   document
     .getElementById("btnClozeBackToHome")
     .addEventListener("click", returnToLauncher);
+  document
+    .getElementById("btnTypingCoachSpeak")
+    .addEventListener("click", speakTypingCoach);
+  document
+    .getElementById("btnTypingCoachAvatar")
+    .addEventListener("click", speakTypingCoach);
+
+  const coachAvatar = document.getElementById("btnTypingCoachAvatar");
+  window.addEventListener("resize", updateTypingCoachVisibility);
+  window.addEventListener("scroll", updateTypingCoachVisibility, {
+    passive: true,
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener(
+      "scroll",
+      updateTypingCoachVisibility,
+      { passive: true },
+    );
+  }
+  coachAvatar.addEventListener("pointermove", (event) => {
+    const bounds = coachAvatar.getBoundingClientRect();
+    const lookX = Math.max(
+      -2.5,
+      Math.min(2.5, ((event.clientX - bounds.left) / bounds.width - 0.5) * 5),
+    );
+    const lookY = Math.max(
+      -2,
+      Math.min(2, ((event.clientY - bounds.top) / bounds.height - 0.5) * 4),
+    );
+    coachAvatar.style.setProperty("--lex-look-x", `${lookX}px`);
+    coachAvatar.style.setProperty("--lex-look-y", `${lookY}px`);
+  });
+  coachAvatar.addEventListener("pointerleave", () => {
+    coachAvatar.style.setProperty("--lex-look-x", "0px");
+    coachAvatar.style.setProperty("--lex-look-y", "0px");
+  });
 
   // Cerrar aviso y modales
   document
